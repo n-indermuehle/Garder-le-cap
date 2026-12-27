@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#2563eb">
+<link rel="manifest" href="manifest.json">
+<title>Garder le cap</title>
+<style>
+  * { box-sizing: border-box; }
+  body { font-family: system-ui, sans-serif; background: #f2f4f8; margin: 0; padding: 20px; color: #1f2937; }
+  .app { max-width: 480px; margin: 0 auto; }
+  h1 { text-align: center; }
+  form { background: white; border-radius: 14px; padding: 14px; margin-bottom: 20px; box-shadow: 0 1px 4px rgba(0,0,0,.08); }
+  .row { display: flex; gap: 8px; }
+  input[type=text] { flex: 1; padding: 12px; border: 1px solid #cbd5e1; border-radius: 10px; font-size: 16px; }
+  button { cursor: pointer; border: none; border-radius: 10px; font-size: 16px; }
+  .add { background: #2563eb; color: white; padding: 12px 18px; }
+  .picker { display: flex; gap: 6px; margin-top: 10px; justify-content: space-between; }
+  .picker label { flex: 1; text-align: center; }
+  .picker input { display: none; }
+  .picker span { display: block; padding: 8px 0; border-radius: 8px; background: #e2e8f0; font-size: 14px; cursor: pointer; }
+  .picker input:checked + span { background: #2563eb; color: white; }
+  .hint { font-size: 13px; color: #64748b; margin: 8px 0 0; }
+  .card { background: white; border-radius: 14px; padding: 16px; margin-bottom: 12px; box-shadow: 0 1px 4px rgba(0,0,0,.08); }
+  .top { display: flex; justify-content: space-between; align-items: center; }
+  .name { font-weight: 600; font-size: 18px; }
+  .sched { font-size: 13px; color: #64748b; margin-top: 2px; }
+  .streak { color: #ea580c; font-weight: 600; margin: 8px 0 12px; }
+  .check { background: #e2e8f0; padding: 10px 14px; width: 100%; }
+  .check.done { background: #16a34a; color: white; }
+  .check.off { background: #f1f5f9; color: #94a3b8; cursor: default; }
+  .del { background: none; color: #94a3b8; font-size: 22px; }
+  .empty { text-align: center; color: #64748b; }
+  .cal { margin-top: 14px; }
+  .calhead { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; font-weight: 600; text-transform: capitalize; }
+  .calhead button { background: #e2e8f0; padding: 4px 12px; }
+  .grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
+  .dow { text-align: center; font-size: 11px; color: #94a3b8; }
+  .day { aspect-ratio: 1; display: flex; align-items: center; justify-content: center; font-size: 12px; border-radius: 6px; background: #f1f5f9; color: #64748b; }
+  .day.planned { background: #e0e7ff; color: #3730a3; }
+  .day.done { background: #16a34a; color: white; font-weight: 600; }
+  .day.missed { background: #fee2e2; color: #b91c1c; }
+  .day.today { outline: 2px solid #2563eb; }
+  .day.blank { background: none; }
+  .legend { font-size: 12px; color: #64748b; margin-top: 8px; }
+  .toggle { background: none; color: #2563eb; padding: 8px 0 0; font-size: 14px; }
+</style>
+</head>
+<body>
+<div class="app">
+  <h1>Garder le cap</h1>
+  <form id="form">
+    <div class="row">
+      <input id="input" type="text" placeholder="Nouvel objectif, ex : courir 30 min" required>
+      <button class="add" type="submit">Ajouter</button>
+    </div>
+    <div class="picker" id="picker"></div>
+    <p class="hint">Choisis les jours concernés. Sans choix, c'est tous les jours.</p>
+  </form>
+  <div id="list"></div>
+</div>
+
+<script>
+  var DAYS = ['L', 'M', 'M', 'J', 'V', 'S', 'D'];
+  var FULL = ['lun', 'mar', 'mer', 'jeu', 'ven', 'sam', 'dim'];
+  var goals = JSON.parse(localStorage.getItem('goals') || '[]');
+  var openCal = {};
+  var viewMonth = {};
+
+  // Les anciens objectifs n'ont pas de jours choisis : on met tous les jours.
+  goals.forEach(function (g) { if (!g.weekdays) g.weekdays = [0, 1, 2, 3, 4, 5, 6]; });
+
+  function dayKey(d) {
+    var y = d.getFullYear();
+    var m = String(d.getMonth() + 1).padStart(2, '0');
+    var j = String(d.getDate()).padStart(2, '0');
+    return y + '-' + m + '-' + j;
+  }
+  function today() { return dayKey(new Date()); }
+  // 0 = lundi ... 6 = dimanche
+  function wd(d) { return (d.getDay() + 6) % 7; }
+  function planned(g, d) { return g.weekdays.indexOf(wd(d)) !== -1; }
+  function save() { localStorage.setItem('goals', JSON.stringify(goals)); }
+
+  // Série : on compte les jours prévus réussis, les jours de repos ne cassent pas la série.
+  function streak(g) {
+    var count = 0;
+    var d = new Date();
+    var guard = 0;
+    if (planned(g, d) && g.days.indexOf(dayKey(d)) === -1) d.setDate(d.getDate() - 1);
+    while (guard < 800) {
+      guard++;
+      if (planned(g, d)) {
+        if (g.days.indexOf(dayKey(d)) !== -1) count++;
+        else break;
+      }
+      d.setDate(d.getDate() - 1);
+    }
+    return count;
+  }
+
+  function toggle(i) {
+    var t = today();
+    var days = goals[i].days;
+    goals[i].days = days.indexOf(t) !== -1 ? days.filter(function (x) { return x !== t; }) : days.concat(t);
+    save(); render();
+  }
+
+  function remove(i) {
+    if (confirm('Supprimer cet objectif ?')) {
+      goals.splice(i, 1);
+      save(); render();
+    }
+  }
+
+  function schedText(g) {
+    if (g.weekdays.length === 7) return 'Tous les jours';
+    return g.weekdays.map(function (n) { return FULL[n]; }).join(', ');
+  }
+
+  function calendar(g, i) {
+    var now = new Date();
+    var m = viewMonth[i] || new Date(now.getFullYear(), now.getMonth(), 1);
+    var wrap = document.createElement('div');
+    wrap.className = 'cal';
+    var title = m.toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' });
+    wrap.innerHTML = '<div class="calhead"><button class="prev">‹</button><span>' + title + '</span><button class="next">›</button></div>';
+    var grid = document.createElement('div');
+    grid.className = 'grid';
+    DAYS.forEach(function (x) {
+      var h = document.createElement('div');
+      h.className = 'dow'; h.textContent = x;
+      grid.appendChild(h);
+    });
+    var first = new Date(m.getFullYear(), m.getMonth(), 1);
+    for (var b = 0; b < wd(first); b++) {
+      var e = document.createElement('div');
+      e.className = 'day blank';
+      grid.appendChild(e);
+    }
+    var last = new Date(m.getFullYear(), m.getMonth() + 1, 0).getDate();
+    var todayKey = today();
+    for (var n = 1; n <= last; n++) {
+      var d = new Date(m.getFullYear(), m.getMonth(), n);
+      var k = dayKey(d);
+      var c = document.createElement('div');
+      var cls = 'day';
+      var isDone = g.days.indexOf(k) !== -1;
+      if (isDone) cls += ' done';
+      else if (planned(g, d)) cls += (k < todayKey ? ' missed' : ' planned');
+      if (k === todayKey) cls += ' today';
+      c.className = cls;
+      c.textContent = n;
+      grid.appendChild(c);
+    }
+    wrap.appendChild(grid);
+    var lg = document.createElement('div');
+    lg.className = 'legend';
+    lg.textContent = 'Vert : fait. Rouge : manqué. Bleu clair : prévu.';
+    wrap.appendChild(lg);
+    wrap.querySelector('.prev').onclick = function () {
+      viewMonth[i] = new Date(m.getFullYear(), m.getMonth() - 1, 1); render();
+    };
+    wrap.querySelector('.next').onclick = function () {
+      viewMonth[i] = new Date(m.getFullYear(), m.getMonth() + 1, 1); render();
+    };
+    return wrap;
+  }
+
+  function render() {
+    var list = document.getElementById('list');
+    if (goals.length === 0) {
+      list.innerHTML = '<p class="empty">Aucun objectif pour l\'instant. Ajoutes-en un !</p>';
+      return;
+    }
+    list.innerHTML = '';
+    goals.forEach(function (g, i) {
+      var now = new Date();
+      var isPlanned = planned(g, now);
+      var done = g.days.indexOf(today()) !== -1;
+      var s = streak(g);
+      var card = document.createElement('div');
+      card.className = 'card';
+      var label = done ? '✓ Fait aujourd\'hui' : (isPlanned ? 'Marquer comme fait' : 'Jour de repos');
+      var btnClass = 'check' + (done ? ' done' : (isPlanned ? '' : ' off'));
+      card.innerHTML =
+        '<div class="top"><div><div class="name"></div><div class="sched"></div></div><button class="del">×</button></div>' +
+        '<div class="streak">🔥 ' + s + ' jour' + (s > 1 ? 's' : '') + ' d\'affilée</div>' +
+        '<button class="' + btnClass + '">' + label + '</button>' +
+        '<button class="toggle">' + (openCal[i] ? 'Masquer le calendrier' : 'Voir le calendrier') + '</button>';
+      card.querySelector('.name').textContent = g.name;
+      card.querySelector('.sched').textContent = schedText(g);
+      card.querySelector('.del').onclick = function () { remove(i); };
+      var chk = card.querySelector('.check');
+      if (isPlanned || done) chk.onclick = function () { toggle(i); };
+      card.querySelector('.toggle').onclick = function () { openCal[i] = !openCal[i]; render(); };
+      if (openCal[i]) card.appendChild(calendar(g, i));
+      list.appendChild(card);
+    });
+  }
+
+  // Sélecteur de jours du formulaire
+  var picker = document.getElementById('picker');
+  DAYS.forEach(function (x, n) {
+    var lab = document.createElement('label');
+    lab.innerHTML = '<input type="checkbox" value="' + n + '"><span>' + x + '</span>';
+    picker.appendChild(lab);
+  });
+
+  document.getElementById('form').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var input = document.getElementById('input');
+    var name = input.value.trim();
+    if (!name) return;
+    var chosen = [];
+    picker.querySelectorAll('input:checked').forEach(function (c) { chosen.push(parseInt(c.value, 10)); });
+    if (chosen.length === 0) chosen = [0, 1, 2, 3, 4, 5, 6];
+    goals.push({ name: name, days: [], weekdays: chosen });
+    input.value = '';
+    picker.querySelectorAll('input').forEach(function (c) { c.checked = false; });
+    save(); render();
+  });
+
+  render();
+
+  // Version installable : on enregistre le service worker si l'appli est en ligne.
+  if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) {
+    navigator.serviceWorker.register('sw.js').catch(function () {});
+  }
+</script>
+</body>
+</html>
