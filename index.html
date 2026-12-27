@@ -3,66 +3,76 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#0d0a14">
+<meta name="theme-color" content="#07050b">
 <link rel="manifest" href="manifest.json">
 <title>Garder le cap</title>
 <style>
   * { box-sizing: border-box; }
-  body { font-family: 'Courier New', monospace; background: #0d0a14; margin: 0; padding: 16px; color: #d8cfe6; }
+  body {
+    font-family: Georgia, 'Times New Roman', serif;
+    background: radial-gradient(ellipse at 50% 0%, #2a1236 0%, #0b0710 55%, #050308 100%) fixed;
+    margin: 0; padding: 18px; color: #d9cfe3; min-height: 100vh;
+  }
   .app { max-width: 480px; margin: 0 auto; }
-  h1 { text-align: center; color: #c9a0ff; letter-spacing: 2px; text-shadow: 2px 2px 0 #3b0d1f; font-size: 22px; }
-  .hero { background: #17101f; border: 4px solid #3a2a55; box-shadow: 0 0 0 4px #0d0a14, 0 0 0 6px #6b3fa0; padding: 14px; margin-bottom: 20px; text-align: center; }
-  #mage { image-rendering: pixelated; width: 128px; height: 128px; }
-  .lvl { font-size: 18px; color: #ffd27a; margin: 6px 0 2px; }
-  .rank { color: #b793e6; font-size: 14px; margin-bottom: 10px; }
-  .bar { height: 14px; background: #0d0a14; border: 2px solid #3a2a55; margin: 6px 0; position: relative; }
-  .bar i { display: block; height: 100%; }
-  .xp i { background: #8f5bd6; }
-  .hp i { background: #b3202f; }
-  .bar span { position: absolute; left: 0; right: 0; top: -1px; font-size: 10px; line-height: 14px; color: #fff; text-shadow: 1px 1px 0 #000; }
-  form { background: #17101f; border: 3px solid #3a2a55; padding: 12px; margin-bottom: 18px; }
+  h1 { text-align: center; font-weight: normal; letter-spacing: 6px; color: #d8b66a; font-size: 24px; text-transform: uppercase; text-shadow: 0 0 14px #7a2dd1aa; margin: 6px 0 18px; }
+  h1::after { content: ''; display: block; height: 1px; margin: 10px auto 0; width: 60%; background: linear-gradient(90deg, transparent, #d8b66a, transparent); }
+  .hero { position: relative; background: linear-gradient(#150d1e, #0d0814); border: 1px solid #5b3a86; border-radius: 4px; padding: 16px; margin-bottom: 22px; text-align: center; box-shadow: 0 0 24px #4a1d7a55, inset 0 0 30px #00000099; }
+  .hero::before, .hero::after { content: '✦'; position: absolute; top: 6px; color: #d8b66a; font-size: 12px; }
+  .hero::before { left: 10px; } .hero::after { right: 10px; }
+  #mage { width: 170px; height: 190px; filter: drop-shadow(0 0 14px var(--glow, #7a2dd1)); }
+  .lvl { font-size: 20px; color: #f1d58b; margin-top: 4px; letter-spacing: 3px; text-transform: uppercase; }
+  .rank { color: #a98bd1; font-style: italic; margin-bottom: 12px; }
+  .bar { height: 12px; background: #07050b; border: 1px solid #4a3470; border-radius: 6px; margin: 7px 0; position: relative; overflow: hidden; }
+  .bar i { display: block; height: 100%; transition: width .6s; }
+  .xp i { background: linear-gradient(90deg, #5a1fa8, #b277ff); box-shadow: 0 0 10px #9a5bff; }
+  .hp i { background: linear-gradient(90deg, #6b0f1d, #d1303f); box-shadow: 0 0 10px #d1303f; }
+  .bar span { position: absolute; left: 0; right: 0; top: 0; font-size: 9px; line-height: 12px; letter-spacing: 1px; color: #fff; text-shadow: 0 0 3px #000; font-family: sans-serif; }
+  form { background: #110a19; border: 1px solid #3b2859; border-radius: 4px; padding: 14px; margin-bottom: 20px; }
   .row { display: flex; gap: 8px; }
-  input[type=text] { flex: 1; padding: 10px; background: #0d0a14; border: 2px solid #3a2a55; color: #d8cfe6; font-family: inherit; font-size: 15px; }
-  button { cursor: pointer; border: 2px solid #000; font-family: inherit; font-size: 14px; }
-  .add { background: #6b3fa0; color: #fff; padding: 10px 14px; box-shadow: 3px 3px 0 #000; }
-  .picker { display: flex; gap: 5px; margin-top: 10px; }
+  input[type=text] { flex: 1; padding: 11px; background: #07050b; border: 1px solid #4a3470; border-radius: 3px; color: #e6dcf0; font-family: inherit; font-size: 15px; }
+  input[type=text]::placeholder { color: #6b5a85; font-style: italic; }
+  button { cursor: pointer; font-family: inherit; font-size: 15px; border: none; }
+  .add { background: linear-gradient(#6b2fb8, #44187e); color: #f0e6ff; padding: 11px 16px; border: 1px solid #9a5bff; border-radius: 3px; box-shadow: 0 0 10px #7a2dd155; }
+  .picker { display: flex; gap: 5px; margin-top: 11px; }
   .picker label { flex: 1; text-align: center; }
   .picker input { display: none; }
-  .picker span { display: block; padding: 7px 0; background: #231833; border: 2px solid #3a2a55; font-size: 13px; cursor: pointer; }
-  .picker input:checked + span { background: #6b3fa0; color: #fff; }
-  .hint { font-size: 11px; color: #8a7da3; margin: 8px 0 0; }
-  .card { background: #17101f; border: 3px solid #3a2a55; padding: 14px; margin-bottom: 12px; }
+  .picker span { display: block; padding: 7px 0; border: 1px solid #3b2859; border-radius: 3px; background: #0b0710; color: #8b78a8; font-size: 13px; cursor: pointer; }
+  .picker input:checked + span { background: #44187e; color: #f0e6ff; border-color: #9a5bff; }
+  .hint { font-size: 12px; color: #7a6a95; margin: 9px 0 0; font-style: italic; }
+  .card { background: linear-gradient(#150d1e, #0e0916); border: 1px solid #3b2859; border-left: 3px solid #d8b66a; border-radius: 3px; padding: 15px; margin-bottom: 13px; box-shadow: 0 2px 12px #00000099; }
   .top { display: flex; justify-content: space-between; align-items: flex-start; }
-  .name { font-size: 16px; color: #e8dff5; }
-  .sched { font-size: 11px; color: #8a7da3; margin-top: 2px; }
-  .del { background: none; border: none; color: #6a5d80; font-size: 20px; }
-  .check { width: 100%; margin-top: 12px; padding: 10px; background: #231833; color: #d8cfe6; box-shadow: 3px 3px 0 #000; }
-  .check.done { background: #2d6a3a; color: #fff; }
-  .check.off { background: #17101f; color: #5d5170; box-shadow: none; cursor: default; }
-  .toggle { background: none; border: none; color: #b793e6; font-size: 12px; padding: 8px 0 0; }
-  .empty { text-align: center; color: #8a7da3; }
-  .cal { margin-top: 12px; }
-  .calhead { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; color: #c9a0ff; text-transform: capitalize; font-size: 13px; }
-  .calhead button { background: #231833; color: #d8cfe6; padding: 3px 10px; }
-  .grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 3px; }
-  .dow { text-align: center; font-size: 10px; color: #6a5d80; }
-  .day { aspect-ratio: 1; display: flex; align-items: center; justify-content: center; font-size: 11px; background: #231833; color: #6a5d80; }
-  .day.planned { background: #2c2147; color: #b793e6; }
-  .day.done { background: #2d6a3a; color: #fff; }
-  .day.missed { background: #5a1520; color: #ffb3bb; }
-  .day.today { outline: 2px solid #ffd27a; }
+  .name { font-size: 18px; color: #ece2f6; }
+  .sched { font-size: 12px; color: #8b78a8; margin-top: 3px; font-style: italic; }
+  .del { background: none; color: #6b5a85; font-size: 22px; }
+  .check { width: 100%; margin-top: 13px; padding: 11px; background: #1b1129; color: #d9cfe3; border: 1px solid #5b3a86; border-radius: 3px; letter-spacing: 1px; }
+  .check.done { background: linear-gradient(#1f5a31, #123a20); border-color: #4fbf74; color: #dffbe8; }
+  .check.off { background: #0e0916; color: #55466e; border-color: #2a1d40; cursor: default; }
+  .toggle { background: none; color: #a98bd1; font-size: 13px; padding: 10px 0 0; font-style: italic; }
+  .empty { text-align: center; color: #7a6a95; font-style: italic; }
+  .cal { margin-top: 13px; }
+  .calhead { display: flex; justify-content: space-between; align-items: center; margin-bottom: 7px; color: #d8b66a; text-transform: capitalize; }
+  .calhead button { background: #1b1129; color: #d9cfe3; padding: 3px 11px; border: 1px solid #3b2859; border-radius: 3px; }
+  .grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
+  .dow { text-align: center; font-size: 11px; color: #6b5a85; }
+  .day { aspect-ratio: 1; display: flex; align-items: center; justify-content: center; font-size: 12px; border-radius: 3px; background: #130c1c; color: #6b5a85; }
+  .day.planned { background: #231638; color: #b79be0; }
+  .day.done { background: #1f5a31; color: #e5ffee; box-shadow: 0 0 8px #4fbf7466; }
+  .day.missed { background: #4d0f1b; color: #ffb9c1; }
+  .day.today { outline: 1px solid #d8b66a; }
   .day.blank { background: none; }
-  .legend { font-size: 10px; color: #8a7da3; margin-top: 6px; }
-  .gain { position: fixed; left: 50%; top: 30%; transform: translateX(-50%); color: #ffd27a; font-size: 22px; text-shadow: 2px 2px 0 #000; pointer-events: none; animation: up 1.2s ease-out forwards; }
-  @keyframes up { from { opacity: 1; top: 30%; } to { opacity: 0; top: 18%; } }
+  .legend { font-size: 11px; color: #7a6a95; margin-top: 7px; font-style: italic; }
+  .gain { position: fixed; left: 50%; top: 30%; transform: translateX(-50%); color: #f1d58b; font-size: 26px; text-shadow: 0 0 16px #b277ff; pointer-events: none; animation: up 1.4s ease-out forwards; letter-spacing: 3px; }
+  @keyframes up { from { opacity: 1; top: 30%; } to { opacity: 0; top: 16%; } }
+  @keyframes float { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
+  #mage { animation: float 4s ease-in-out infinite; }
 </style>
 </head>
 <body>
 <div class="app">
-  <h1>† GARDER LE CAP †</h1>
+  <h1>Garder le cap</h1>
 
   <div class="hero">
-    <canvas id="mage" width="32" height="32"></canvas>
+    <svg id="mage" viewBox="0 0 170 190" xmlns="http://www.w3.org/2000/svg"></svg>
     <div class="lvl" id="lvl"></div>
     <div class="rank" id="rank"></div>
     <div class="bar xp"><i id="xpbar"></i><span id="xptxt"></span></div>
@@ -71,7 +81,7 @@
 
   <form id="form">
     <div class="row">
-      <input id="input" type="text" placeholder="Nouvelle quête : courir 30 min" required>
+      <input id="input" type="text" placeholder="Nouvelle quête, ex : courir 30 min" required>
       <button class="add" type="submit">Ajouter</button>
     </div>
     <div class="picker" id="picker"></div>
@@ -84,7 +94,7 @@
   var DAYS = ['L', 'M', 'M', 'J', 'V', 'S', 'D'];
   var FULL = ['lun', 'mar', 'mer', 'jeu', 'ven', 'sam', 'dim'];
   var goals = JSON.parse(localStorage.getItem('goals') || '[]');
-  var hero = JSON.parse(localStorage.getItem('hero') || '{"xp":0,"lastCheck":"","hp":100}');
+  var hero = JSON.parse(localStorage.getItem('hero') || '{"xp":0,"hp":100}');
   var openCal = {};
   var viewMonth = {};
   var XP_PER_DONE = 10;
@@ -105,7 +115,6 @@
     localStorage.setItem('hero', JSON.stringify(hero));
   }
 
-  // Expérience nécessaire pour atteindre un niveau : 50, 120, 210...
   function xpForLevel(l) { return 25 * l * (l + 1); }
   function levelOf(xp) {
     var l = 1;
@@ -125,7 +134,6 @@
     return 3;
   }
 
-  // Total d'expérience : chaque jour réussi vaut 10, plus un bonus pour les chaînes de jours.
   function computeXp() {
     var total = 0;
     goals.forEach(function (g) {
@@ -133,11 +141,8 @@
       var run = 0;
       var prev = null;
       days.forEach(function (k) {
-        var d = new Date(k + 'T12:00:00');
         if (prev) {
           var p = new Date(prev + 'T12:00:00');
-          var back = new Date(d); back.setDate(back.getDate() - 1);
-          // le cap est tenu si tous les jours prévus entre les deux sont faits
           var ok = true;
           var cur = new Date(p); cur.setDate(cur.getDate() + 1);
           var guard = 0;
@@ -155,7 +160,6 @@
     return total;
   }
 
-  // Vie : baisse de 5 par jour prévu manqué sur les 7 derniers jours.
   function computeHp() {
     var missed = 0;
     var d = new Date();
@@ -170,65 +174,48 @@
     return Math.max(10, 100 - missed * 5);
   }
 
-  // Dessin du mage en pixel art (grille 32 x 32)
-  function px(ctx, x, y, w, h, c) { ctx.fillStyle = c; ctx.fillRect(x, y, w, h); }
+  // Mage dessiné en SVG, avec une forme par palier
   function drawMage(st, hp) {
-    var cv = document.getElementById('mage');
-    var c = cv.getContext('2d');
-    c.clearRect(0, 0, 32, 32);
+    var svg = document.getElementById('mage');
     var pale = hp < 40;
-    var robe = ['#4a3a30', '#3a2466', '#2b1650', '#1a0f33'][st];
-    var trim = ['#6b5a48', '#8f5bd6', '#c9a0ff', '#ffd27a'][st];
-    var skin = pale ? '#a9a6b8' : '#e0b894';
-    // corps
-    px(c, 11, 14, 10, 14, robe);
-    px(c, 10, 22, 12, 6, robe);
-    px(c, 9, 27, 14, 2, robe);
-    px(c, 15, 14, 2, 14, trim);
-    px(c, 11, 20, 10, 1, trim);
-    // tête et visage
-    px(c, 12, 8, 8, 7, skin);
-    px(c, 14, 11, 1, 1, '#000');
-    px(c, 17, 11, 1, 1, '#000');
-    px(c, 14, 13, 4, 1, '#7a4b3a');
-    // chapeau / capuche
-    if (st === 0) {
-      px(c, 11, 6, 10, 3, '#5a4a3a');
-      px(c, 13, 4, 6, 2, '#5a4a3a');
-    } else if (st === 1) {
-      px(c, 10, 5, 12, 4, robe);
-      px(c, 12, 3, 8, 2, robe);
-      px(c, 11, 8, 1, 6, robe);
-      px(c, 20, 8, 1, 6, robe);
-    } else if (st === 2) {
-      px(c, 9, 6, 14, 3, robe);
-      px(c, 11, 3, 10, 3, robe);
-      px(c, 14, 1, 4, 2, robe);
-      px(c, 9, 8, 2, 8, robe);
-      px(c, 21, 8, 2, 8, robe);
-      px(c, 14, 11, 1, 1, '#ff3b3b');
-      px(c, 17, 11, 1, 1, '#ff3b3b');
-    } else {
-      px(c, 8, 5, 16, 3, robe);
-      px(c, 10, 2, 12, 3, robe);
-      px(c, 13, 0, 6, 2, trim);
-      px(c, 8, 8, 3, 10, robe);
-      px(c, 21, 8, 3, 10, robe);
-      px(c, 14, 11, 1, 1, '#7ad7ff');
-      px(c, 17, 11, 1, 1, '#7ad7ff');
-      px(c, 8, 5, 16, 1, trim);
-    }
+    var robe = ['#4a3a30', '#3a2466', '#2b1650', '#150a2b'][st];
+    var robe2 = ['#33271f', '#271648', '#1c0e38', '#0a0418'][st];
+    var trim = ['#7a6650', '#9a6be0', '#c9a0ff', '#e8c36a'][st];
+    var glow = ['#6b5a48', '#8f5bd6', '#b277ff', '#ffd27a'][st];
+    var eye = ['#e8dcc8', '#e8dcc8', '#ff4a4a', '#7ad7ff'][st];
+    var skin = pale ? '#a9a6b8' : '#d9b08c';
+    document.getElementById('mage').style.setProperty('--glow', glow);
+    var s = '';
+    s += '<defs><radialGradient id="orbg" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#fff"/><stop offset="40%" stop-color="' + glow + '"/><stop offset="100%" stop-color="' + glow + '00"/></radialGradient>';
+    s += '<linearGradient id="rb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + robe + '"/><stop offset="1" stop-color="' + robe2 + '"/></linearGradient></defs>';
+    // aura pour les rangs élevés
+    if (st >= 2) s += '<ellipse cx="85" cy="110" rx="70" ry="80" fill="url(#orbg)" opacity="0.25"/>';
     // bâton
-    px(c, 25, 8, 2, 21, '#5a3a22');
-    var orb = ['#7a6a55', '#8f5bd6', '#b6e2ff', '#ffd27a'][st];
-    px(c, 24, 5, 4, 4, orb);
-    if (st >= 2) px(c, 23, 4, 6, 6, orb + '55');
-    // bras
-    px(c, 22, 18, 3, 3, skin);
-    px(c, 22, 16, 3, 2, robe);
+    s += '<rect x="126" y="40" width="5" height="140" rx="2" fill="#4a2f1c"/>';
+    s += '<circle cx="128" cy="34" r="' + (st >= 2 ? 20 : 13) + '" fill="url(#orbg)"/>';
+    s += '<circle cx="128" cy="34" r="7" fill="' + glow + '"/>';
+    if (st === 3) s += '<path d="M116 30 L122 20 M140 30 L134 20 M128 18 L128 8" stroke="' + trim + '" stroke-width="2"/>';
+    // robe
+    s += '<path d="M52 180 L62 90 Q85 70 108 90 L118 180 Z" fill="url(#rb)" stroke="' + trim + '" stroke-width="1.5"/>';
+    // ceinture et détails
+    s += '<path d="M60 122 Q85 132 112 122" stroke="' + trim + '" stroke-width="3" fill="none"/>';
+    if (st === 0) s += '<path d="M58 170 l6 10 l6 -10 l6 10 l6 -10 l6 10 l6 -10 l6 10 l6 -10 l6 10" stroke="' + robe2 + '" fill="none" stroke-width="2"/>';
+    if (st >= 1) s += '<path d="M85 92 L85 180" stroke="' + trim + '" stroke-width="1.5" opacity="0.7"/>';
+    if (st >= 3) s += '<path d="M62 100 Q85 112 108 100" stroke="' + trim + '" stroke-width="2" fill="none"/><circle cx="85" cy="114" r="4" fill="' + glow + '"/>';
+    // bras tenant le bâton
+    s += '<path d="M104 100 Q122 108 127 124" stroke="' + robe + '" stroke-width="11" stroke-linecap="round" fill="none"/>';
+    s += '<circle cx="127" cy="125" r="5" fill="' + skin + '"/>';
+    // capuche
+    var hh = [38, 46, 56, 64][st];
+    s += '<path d="M58 86 Q62 ' + (60 - hh / 4) + ' 85 ' + (60 - hh / 2) + ' Q108 ' + (60 - hh / 4) + ' 112 86 Q85 76 58 86 Z" fill="url(#rb)" stroke="' + trim + '" stroke-width="1.5"/>';
+    if (st >= 2) s += '<path d="M85 ' + (60 - hh / 2) + ' L85 ' + (30 - hh / 2) + '" stroke="' + trim + '" stroke-width="3"/>';
+    // visage dans l'ombre
+    s += '<ellipse cx="85" cy="84" rx="15" ry="14" fill="#07050b"/>';
+    s += '<ellipse cx="85" cy="86" rx="11" ry="10" fill="' + skin + '" opacity="' + (st >= 2 ? 0.25 : 0.9) + '"/>';
+    s += '<circle cx="80" cy="84" r="2.2" fill="' + eye + '"/><circle cx="90" cy="84" r="2.2" fill="' + eye + '"/>';
+    svg.innerHTML = s;
+    svg.style.opacity = pale ? '0.7' : '1';
   }
-
-  function streakText() { return ''; }
 
   function updateHero() {
     var xp = computeXp();
@@ -238,7 +225,7 @@
     var hi = xpForLevel(l);
     var hp = computeHp();
     hero.hp = hp;
-    document.getElementById('lvl').textContent = 'NIVEAU ' + l;
+    document.getElementById('lvl').textContent = 'Niveau ' + l;
     document.getElementById('rank').textContent = rankOf(l);
     document.getElementById('xpbar').style.width = Math.round((xp - lo) / (hi - lo) * 100) + '%';
     document.getElementById('xptxt').textContent = 'EXP ' + xp + ' / ' + hi;
@@ -253,7 +240,7 @@
     e.className = 'gain';
     e.textContent = text;
     document.body.appendChild(e);
-    setTimeout(function () { e.remove(); }, 1300);
+    setTimeout(function () { e.remove(); }, 1500);
   }
 
   function toggle(i) {
@@ -268,7 +255,7 @@
     }
     save(); render();
     var after = levelOf(computeXp());
-    if (after > before) setTimeout(function () { gainPopup('NIVEAU ' + after + ' !'); }, 400);
+    if (after > before) setTimeout(function () { gainPopup('Niveau ' + after + ' !'); }, 450);
   }
 
   function remove(i) {
@@ -279,7 +266,7 @@
   }
 
   function schedText(g) {
-    if (g.weekdays.length === 7) return 'Tous les jours';
+    if (g.weekdays.length === 7) return 'Chaque jour';
     return g.weekdays.map(function (n) { return FULL[n]; }).join(', ');
   }
 
@@ -351,7 +338,7 @@
       card.innerHTML =
         '<div class="top"><div><div class="name"></div><div class="sched"></div></div><button class="del">×</button></div>' +
         '<button class="' + btnClass + '">' + label + '</button>' +
-        '<button class="toggle">' + (openCal[i] ? 'Masquer le grimoire' : 'Ouvrir le grimoire') + '</button>';
+        '<button class="toggle">' + (openCal[i] ? 'Refermer le grimoire' : 'Ouvrir le grimoire') + '</button>';
       card.querySelector('.name').textContent = g.name;
       card.querySelector('.sched').textContent = schedText(g);
       card.querySelector('.del').onclick = function () { remove(i); };
