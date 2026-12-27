@@ -3,56 +3,75 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#2563eb">
+<meta name="theme-color" content="#0d0a14">
 <link rel="manifest" href="manifest.json">
 <title>Garder le cap</title>
 <style>
   * { box-sizing: border-box; }
-  body { font-family: system-ui, sans-serif; background: #f2f4f8; margin: 0; padding: 20px; color: #1f2937; }
+  body { font-family: 'Courier New', monospace; background: #0d0a14; margin: 0; padding: 16px; color: #d8cfe6; }
   .app { max-width: 480px; margin: 0 auto; }
-  h1 { text-align: center; }
-  form { background: white; border-radius: 14px; padding: 14px; margin-bottom: 20px; box-shadow: 0 1px 4px rgba(0,0,0,.08); }
+  h1 { text-align: center; color: #c9a0ff; letter-spacing: 2px; text-shadow: 2px 2px 0 #3b0d1f; font-size: 22px; }
+  .hero { background: #17101f; border: 4px solid #3a2a55; box-shadow: 0 0 0 4px #0d0a14, 0 0 0 6px #6b3fa0; padding: 14px; margin-bottom: 20px; text-align: center; }
+  #mage { image-rendering: pixelated; width: 128px; height: 128px; }
+  .lvl { font-size: 18px; color: #ffd27a; margin: 6px 0 2px; }
+  .rank { color: #b793e6; font-size: 14px; margin-bottom: 10px; }
+  .bar { height: 14px; background: #0d0a14; border: 2px solid #3a2a55; margin: 6px 0; position: relative; }
+  .bar i { display: block; height: 100%; }
+  .xp i { background: #8f5bd6; }
+  .hp i { background: #b3202f; }
+  .bar span { position: absolute; left: 0; right: 0; top: -1px; font-size: 10px; line-height: 14px; color: #fff; text-shadow: 1px 1px 0 #000; }
+  form { background: #17101f; border: 3px solid #3a2a55; padding: 12px; margin-bottom: 18px; }
   .row { display: flex; gap: 8px; }
-  input[type=text] { flex: 1; padding: 12px; border: 1px solid #cbd5e1; border-radius: 10px; font-size: 16px; }
-  button { cursor: pointer; border: none; border-radius: 10px; font-size: 16px; }
-  .add { background: #2563eb; color: white; padding: 12px 18px; }
-  .picker { display: flex; gap: 6px; margin-top: 10px; justify-content: space-between; }
+  input[type=text] { flex: 1; padding: 10px; background: #0d0a14; border: 2px solid #3a2a55; color: #d8cfe6; font-family: inherit; font-size: 15px; }
+  button { cursor: pointer; border: 2px solid #000; font-family: inherit; font-size: 14px; }
+  .add { background: #6b3fa0; color: #fff; padding: 10px 14px; box-shadow: 3px 3px 0 #000; }
+  .picker { display: flex; gap: 5px; margin-top: 10px; }
   .picker label { flex: 1; text-align: center; }
   .picker input { display: none; }
-  .picker span { display: block; padding: 8px 0; border-radius: 8px; background: #e2e8f0; font-size: 14px; cursor: pointer; }
-  .picker input:checked + span { background: #2563eb; color: white; }
-  .hint { font-size: 13px; color: #64748b; margin: 8px 0 0; }
-  .card { background: white; border-radius: 14px; padding: 16px; margin-bottom: 12px; box-shadow: 0 1px 4px rgba(0,0,0,.08); }
-  .top { display: flex; justify-content: space-between; align-items: center; }
-  .name { font-weight: 600; font-size: 18px; }
-  .sched { font-size: 13px; color: #64748b; margin-top: 2px; }
-  .streak { color: #ea580c; font-weight: 600; margin: 8px 0 12px; }
-  .check { background: #e2e8f0; padding: 10px 14px; width: 100%; }
-  .check.done { background: #16a34a; color: white; }
-  .check.off { background: #f1f5f9; color: #94a3b8; cursor: default; }
-  .del { background: none; color: #94a3b8; font-size: 22px; }
-  .empty { text-align: center; color: #64748b; }
-  .cal { margin-top: 14px; }
-  .calhead { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; font-weight: 600; text-transform: capitalize; }
-  .calhead button { background: #e2e8f0; padding: 4px 12px; }
-  .grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
-  .dow { text-align: center; font-size: 11px; color: #94a3b8; }
-  .day { aspect-ratio: 1; display: flex; align-items: center; justify-content: center; font-size: 12px; border-radius: 6px; background: #f1f5f9; color: #64748b; }
-  .day.planned { background: #e0e7ff; color: #3730a3; }
-  .day.done { background: #16a34a; color: white; font-weight: 600; }
-  .day.missed { background: #fee2e2; color: #b91c1c; }
-  .day.today { outline: 2px solid #2563eb; }
+  .picker span { display: block; padding: 7px 0; background: #231833; border: 2px solid #3a2a55; font-size: 13px; cursor: pointer; }
+  .picker input:checked + span { background: #6b3fa0; color: #fff; }
+  .hint { font-size: 11px; color: #8a7da3; margin: 8px 0 0; }
+  .card { background: #17101f; border: 3px solid #3a2a55; padding: 14px; margin-bottom: 12px; }
+  .top { display: flex; justify-content: space-between; align-items: flex-start; }
+  .name { font-size: 16px; color: #e8dff5; }
+  .sched { font-size: 11px; color: #8a7da3; margin-top: 2px; }
+  .del { background: none; border: none; color: #6a5d80; font-size: 20px; }
+  .check { width: 100%; margin-top: 12px; padding: 10px; background: #231833; color: #d8cfe6; box-shadow: 3px 3px 0 #000; }
+  .check.done { background: #2d6a3a; color: #fff; }
+  .check.off { background: #17101f; color: #5d5170; box-shadow: none; cursor: default; }
+  .toggle { background: none; border: none; color: #b793e6; font-size: 12px; padding: 8px 0 0; }
+  .empty { text-align: center; color: #8a7da3; }
+  .cal { margin-top: 12px; }
+  .calhead { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; color: #c9a0ff; text-transform: capitalize; font-size: 13px; }
+  .calhead button { background: #231833; color: #d8cfe6; padding: 3px 10px; }
+  .grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 3px; }
+  .dow { text-align: center; font-size: 10px; color: #6a5d80; }
+  .day { aspect-ratio: 1; display: flex; align-items: center; justify-content: center; font-size: 11px; background: #231833; color: #6a5d80; }
+  .day.planned { background: #2c2147; color: #b793e6; }
+  .day.done { background: #2d6a3a; color: #fff; }
+  .day.missed { background: #5a1520; color: #ffb3bb; }
+  .day.today { outline: 2px solid #ffd27a; }
   .day.blank { background: none; }
-  .legend { font-size: 12px; color: #64748b; margin-top: 8px; }
-  .toggle { background: none; color: #2563eb; padding: 8px 0 0; font-size: 14px; }
+  .legend { font-size: 10px; color: #8a7da3; margin-top: 6px; }
+  .gain { position: fixed; left: 50%; top: 30%; transform: translateX(-50%); color: #ffd27a; font-size: 22px; text-shadow: 2px 2px 0 #000; pointer-events: none; animation: up 1.2s ease-out forwards; }
+  @keyframes up { from { opacity: 1; top: 30%; } to { opacity: 0; top: 18%; } }
 </style>
 </head>
 <body>
 <div class="app">
-  <h1>Garder le cap</h1>
+  <h1>† GARDER LE CAP †</h1>
+
+  <div class="hero">
+    <canvas id="mage" width="32" height="32"></canvas>
+    <div class="lvl" id="lvl"></div>
+    <div class="rank" id="rank"></div>
+    <div class="bar xp"><i id="xpbar"></i><span id="xptxt"></span></div>
+    <div class="bar hp"><i id="hpbar"></i><span id="hptxt"></span></div>
+  </div>
+
   <form id="form">
     <div class="row">
-      <input id="input" type="text" placeholder="Nouvel objectif, ex : courir 30 min" required>
+      <input id="input" type="text" placeholder="Nouvelle quête : courir 30 min" required>
       <button class="add" type="submit">Ajouter</button>
     </div>
     <div class="picker" id="picker"></div>
@@ -65,10 +84,11 @@
   var DAYS = ['L', 'M', 'M', 'J', 'V', 'S', 'D'];
   var FULL = ['lun', 'mar', 'mer', 'jeu', 'ven', 'sam', 'dim'];
   var goals = JSON.parse(localStorage.getItem('goals') || '[]');
+  var hero = JSON.parse(localStorage.getItem('hero') || '{"xp":0,"lastCheck":"","hp":100}');
   var openCal = {};
   var viewMonth = {};
+  var XP_PER_DONE = 10;
 
-  // Les anciens objectifs n'ont pas de jours choisis : on met tous les jours.
   goals.forEach(function (g) { if (!g.weekdays) g.weekdays = [0, 1, 2, 3, 4, 5, 6]; });
 
   function dayKey(d) {
@@ -78,37 +98,181 @@
     return y + '-' + m + '-' + j;
   }
   function today() { return dayKey(new Date()); }
-  // 0 = lundi ... 6 = dimanche
   function wd(d) { return (d.getDay() + 6) % 7; }
   function planned(g, d) { return g.weekdays.indexOf(wd(d)) !== -1; }
-  function save() { localStorage.setItem('goals', JSON.stringify(goals)); }
+  function save() {
+    localStorage.setItem('goals', JSON.stringify(goals));
+    localStorage.setItem('hero', JSON.stringify(hero));
+  }
 
-  // Série : on compte les jours prévus réussis, les jours de repos ne cassent pas la série.
-  function streak(g) {
-    var count = 0;
+  // Expérience nécessaire pour atteindre un niveau : 50, 120, 210...
+  function xpForLevel(l) { return 25 * l * (l + 1); }
+  function levelOf(xp) {
+    var l = 1;
+    while (xp >= xpForLevel(l)) l++;
+    return l;
+  }
+  function rankOf(l) {
+    if (l < 3) return 'Apprenti en haillons';
+    if (l < 6) return 'Adepte des cendres';
+    if (l < 10) return 'Sorcier des ombres';
+    return 'Archimage éternel';
+  }
+  function stage(l) {
+    if (l < 3) return 0;
+    if (l < 6) return 1;
+    if (l < 10) return 2;
+    return 3;
+  }
+
+  // Total d'expérience : chaque jour réussi vaut 10, plus un bonus pour les chaînes de jours.
+  function computeXp() {
+    var total = 0;
+    goals.forEach(function (g) {
+      var days = g.days.slice().sort();
+      var run = 0;
+      var prev = null;
+      days.forEach(function (k) {
+        var d = new Date(k + 'T12:00:00');
+        if (prev) {
+          var p = new Date(prev + 'T12:00:00');
+          var back = new Date(d); back.setDate(back.getDate() - 1);
+          // le cap est tenu si tous les jours prévus entre les deux sont faits
+          var ok = true;
+          var cur = new Date(p); cur.setDate(cur.getDate() + 1);
+          var guard = 0;
+          while (dayKey(cur) < k && guard < 400) {
+            guard++;
+            if (planned(g, cur)) { ok = false; break; }
+            cur.setDate(cur.getDate() + 1);
+          }
+          run = ok ? run + 1 : 1;
+        } else { run = 1; }
+        total += XP_PER_DONE + Math.min(run - 1, 10);
+        prev = k;
+      });
+    });
+    return total;
+  }
+
+  // Vie : baisse de 5 par jour prévu manqué sur les 7 derniers jours.
+  function computeHp() {
+    var missed = 0;
     var d = new Date();
-    var guard = 0;
-    if (planned(g, d) && g.days.indexOf(dayKey(d)) === -1) d.setDate(d.getDate() - 1);
-    while (guard < 800) {
-      guard++;
-      if (planned(g, d)) {
-        if (g.days.indexOf(dayKey(d)) !== -1) count++;
-        else break;
-      }
+    d.setDate(d.getDate() - 1);
+    for (var i = 0; i < 7; i++) {
+      var k = dayKey(d);
+      goals.forEach(function (g) {
+        if (planned(g, d) && g.days.indexOf(k) === -1) missed++;
+      });
       d.setDate(d.getDate() - 1);
     }
-    return count;
+    return Math.max(10, 100 - missed * 5);
+  }
+
+  // Dessin du mage en pixel art (grille 32 x 32)
+  function px(ctx, x, y, w, h, c) { ctx.fillStyle = c; ctx.fillRect(x, y, w, h); }
+  function drawMage(st, hp) {
+    var cv = document.getElementById('mage');
+    var c = cv.getContext('2d');
+    c.clearRect(0, 0, 32, 32);
+    var pale = hp < 40;
+    var robe = ['#4a3a30', '#3a2466', '#2b1650', '#1a0f33'][st];
+    var trim = ['#6b5a48', '#8f5bd6', '#c9a0ff', '#ffd27a'][st];
+    var skin = pale ? '#a9a6b8' : '#e0b894';
+    // corps
+    px(c, 11, 14, 10, 14, robe);
+    px(c, 10, 22, 12, 6, robe);
+    px(c, 9, 27, 14, 2, robe);
+    px(c, 15, 14, 2, 14, trim);
+    px(c, 11, 20, 10, 1, trim);
+    // tête et visage
+    px(c, 12, 8, 8, 7, skin);
+    px(c, 14, 11, 1, 1, '#000');
+    px(c, 17, 11, 1, 1, '#000');
+    px(c, 14, 13, 4, 1, '#7a4b3a');
+    // chapeau / capuche
+    if (st === 0) {
+      px(c, 11, 6, 10, 3, '#5a4a3a');
+      px(c, 13, 4, 6, 2, '#5a4a3a');
+    } else if (st === 1) {
+      px(c, 10, 5, 12, 4, robe);
+      px(c, 12, 3, 8, 2, robe);
+      px(c, 11, 8, 1, 6, robe);
+      px(c, 20, 8, 1, 6, robe);
+    } else if (st === 2) {
+      px(c, 9, 6, 14, 3, robe);
+      px(c, 11, 3, 10, 3, robe);
+      px(c, 14, 1, 4, 2, robe);
+      px(c, 9, 8, 2, 8, robe);
+      px(c, 21, 8, 2, 8, robe);
+      px(c, 14, 11, 1, 1, '#ff3b3b');
+      px(c, 17, 11, 1, 1, '#ff3b3b');
+    } else {
+      px(c, 8, 5, 16, 3, robe);
+      px(c, 10, 2, 12, 3, robe);
+      px(c, 13, 0, 6, 2, trim);
+      px(c, 8, 8, 3, 10, robe);
+      px(c, 21, 8, 3, 10, robe);
+      px(c, 14, 11, 1, 1, '#7ad7ff');
+      px(c, 17, 11, 1, 1, '#7ad7ff');
+      px(c, 8, 5, 16, 1, trim);
+    }
+    // bâton
+    px(c, 25, 8, 2, 21, '#5a3a22');
+    var orb = ['#7a6a55', '#8f5bd6', '#b6e2ff', '#ffd27a'][st];
+    px(c, 24, 5, 4, 4, orb);
+    if (st >= 2) px(c, 23, 4, 6, 6, orb + '55');
+    // bras
+    px(c, 22, 18, 3, 3, skin);
+    px(c, 22, 16, 3, 2, robe);
+  }
+
+  function streakText() { return ''; }
+
+  function updateHero() {
+    var xp = computeXp();
+    hero.xp = xp;
+    var l = levelOf(xp);
+    var lo = l === 1 ? 0 : xpForLevel(l - 1);
+    var hi = xpForLevel(l);
+    var hp = computeHp();
+    hero.hp = hp;
+    document.getElementById('lvl').textContent = 'NIVEAU ' + l;
+    document.getElementById('rank').textContent = rankOf(l);
+    document.getElementById('xpbar').style.width = Math.round((xp - lo) / (hi - lo) * 100) + '%';
+    document.getElementById('xptxt').textContent = 'EXP ' + xp + ' / ' + hi;
+    document.getElementById('hpbar').style.width = hp + '%';
+    document.getElementById('hptxt').textContent = 'VIE ' + hp + ' / 100';
+    drawMage(stage(l), hp);
+    localStorage.setItem('hero', JSON.stringify(hero));
+  }
+
+  function gainPopup(text) {
+    var e = document.createElement('div');
+    e.className = 'gain';
+    e.textContent = text;
+    document.body.appendChild(e);
+    setTimeout(function () { e.remove(); }, 1300);
   }
 
   function toggle(i) {
     var t = today();
     var days = goals[i].days;
-    goals[i].days = days.indexOf(t) !== -1 ? days.filter(function (x) { return x !== t; }) : days.concat(t);
+    var before = levelOf(computeXp());
+    if (days.indexOf(t) !== -1) {
+      goals[i].days = days.filter(function (x) { return x !== t; });
+    } else {
+      goals[i].days = days.concat(t);
+      gainPopup('+ EXP');
+    }
     save(); render();
+    var after = levelOf(computeXp());
+    if (after > before) setTimeout(function () { gainPopup('NIVEAU ' + after + ' !'); }, 400);
   }
 
   function remove(i) {
-    if (confirm('Supprimer cet objectif ?')) {
+    if (confirm('Abandonner cette quête ?')) {
       goals.splice(i, 1);
       save(); render();
     }
@@ -157,7 +321,7 @@
     wrap.appendChild(grid);
     var lg = document.createElement('div');
     lg.className = 'legend';
-    lg.textContent = 'Vert : fait. Rouge : manqué. Bleu clair : prévu.';
+    lg.textContent = 'Vert : accompli. Rouge : manqué. Violet : prévu.';
     wrap.appendChild(lg);
     wrap.querySelector('.prev').onclick = function () {
       viewMonth[i] = new Date(m.getFullYear(), m.getMonth() - 1, 1); render();
@@ -169,9 +333,10 @@
   }
 
   function render() {
+    updateHero();
     var list = document.getElementById('list');
     if (goals.length === 0) {
-      list.innerHTML = '<p class="empty">Aucun objectif pour l\'instant. Ajoutes-en un !</p>';
+      list.innerHTML = '<p class="empty">Aucune quête. Ajoute-en une pour nourrir ton mage.</p>';
       return;
     }
     list.innerHTML = '';
@@ -179,16 +344,14 @@
       var now = new Date();
       var isPlanned = planned(g, now);
       var done = g.days.indexOf(today()) !== -1;
-      var s = streak(g);
       var card = document.createElement('div');
       card.className = 'card';
-      var label = done ? '✓ Fait aujourd\'hui' : (isPlanned ? 'Marquer comme fait' : 'Jour de repos');
+      var label = done ? '✓ Quête accomplie' : (isPlanned ? 'Accomplir la quête' : 'Jour de repos');
       var btnClass = 'check' + (done ? ' done' : (isPlanned ? '' : ' off'));
       card.innerHTML =
         '<div class="top"><div><div class="name"></div><div class="sched"></div></div><button class="del">×</button></div>' +
-        '<div class="streak">🔥 ' + s + ' jour' + (s > 1 ? 's' : '') + ' d\'affilée</div>' +
         '<button class="' + btnClass + '">' + label + '</button>' +
-        '<button class="toggle">' + (openCal[i] ? 'Masquer le calendrier' : 'Voir le calendrier') + '</button>';
+        '<button class="toggle">' + (openCal[i] ? 'Masquer le grimoire' : 'Ouvrir le grimoire') + '</button>';
       card.querySelector('.name').textContent = g.name;
       card.querySelector('.sched').textContent = schedText(g);
       card.querySelector('.del').onclick = function () { remove(i); };
@@ -200,7 +363,6 @@
     });
   }
 
-  // Sélecteur de jours du formulaire
   var picker = document.getElementById('picker');
   DAYS.forEach(function (x, n) {
     var lab = document.createElement('label');
@@ -224,7 +386,6 @@
 
   render();
 
-  // Version installable : on enregistre le service worker si l'appli est en ligne.
   if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) {
     navigator.serviceWorker.register('sw.js').catch(function () {});
   }
